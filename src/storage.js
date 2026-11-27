@@ -22,10 +22,10 @@
     return new Promise((resolve) => {
       if (!window.indexedDB) { S.available = false; W.notify('This browser cannot store songs. Songs you add will be lost when you close the page.', 'error'); resolve(); return; }
       let req;
-      try { req = indexedDB.open(DB_NAME, 1); } catch (e) { S.available = false; fail('Songs cannot be stored in this browser', e); resolve(); return; }
+      try { req = indexedDB.open(DB_NAME, 1); } catch (e) { S.available = false; fail('Songs can\'t be saved here, so they will be gone when you close the app', e); resolve(); return; }
       req.onupgradeneeded = () => { req.result.createObjectStore(STORE, { keyPath: 'id' }); };
       req.onsuccess = () => { db = req.result; db.onversionchange = () => db.close(); resolve(); };
-      req.onerror = () => { S.available = false; fail('Songs cannot be stored in this browser', req.error); resolve(); };
+      req.onerror = () => { S.available = false; fail('Songs can\'t be saved here, so they will be gone when you close the app', req.error); resolve(); };
       req.onblocked = () => { S.available = false; fail('Storage is blocked by another tab', null); resolve(); };
     });
   };

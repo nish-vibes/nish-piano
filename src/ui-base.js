@@ -87,12 +87,20 @@
     const close = () => { t.remove(); };
     if (opts && opts.action) t.append(h('button', { class: 'ds-btn ds-btn--ghost', onclick: () => { opts.action.run(); close(); } }, opts.action.label));
     t.append(h('button', { class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Dismiss', onclick: close }, UI.icon('close')));
+    // the same message is shown once; clicking anywhere on a toast closes it, and so does Esc
+    for (const o of Array.from(toastBox.children)) if (o.querySelector('.toast-text').textContent === msg) o.remove();
+    t.addEventListener('click', close);
     toastBox.appendChild(t);
     while (toastBox.children.length > 4) toastBox.firstChild.remove();
-    if (!err) setTimeout(close, (opts && opts.ms) || 5000);
+    setTimeout(close, (opts && opts.ms) || (err ? 15000 : 5000));
     return t;
   };
   W.notify = (msg, kind) => UI.toast(msg, kind);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !toastBox || !toastBox.lastChild || UI.hasOpenOverlay && UI.hasOpenOverlay()) return;
+    if (document.querySelector('.dialog-back, .popover')) return;
+    toastBox.lastChild.remove();
+  });
 
   // ---- popovers (non-modal): close on Esc or an outside press, focus returns to the button that opened them
   let current = null;
