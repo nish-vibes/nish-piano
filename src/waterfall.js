@@ -77,10 +77,10 @@
       blob(w * 0.58, h * 1.15, R * 0.42, mix(P.L.c, P.R.c, 0.45), 0.1);
       const [sC, s] = mk();
       let seed = 20261116; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-      const count = Math.max(40, Math.min(420, Math.round((w * h) / 3000)));
+      const count = Math.max(40, Math.min(420, Math.round((w * h) / 9000)));
       for (let k = 0; k < count; k++) {
         const x = rnd() * w, y = rnd() * h, z = rnd(), hue = rnd();
-        const r = 0.35 + z * z * 0.85, a = 0.16 + z * 0.55;
+        const r = 0.35 + z * z * 0.85, a = 0.08 + z * 0.3;
         const c = hue > 0.86 ? P.L.pale : hue < 0.1 ? P.R.pale : P.n0;
         if (rnd() < 0.07) { tw.push({ x, y, r: r + 0.25, c, ph: rnd() * 6.283, sp: 0.7 + rnd() * 1.3 }); continue; }
         s.fillStyle = css(c, a); s.beginPath(); s.arc(x, y, r, 0, 6.2832); s.fill();

@@ -2,7 +2,7 @@
 """Assemble the single-file app: src/index.template.html + CSS + JS -> dist/*.html"""
 import os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
-CSS = ['assets/suite-core.css', 'src/app.css', 'src/sheet.css']
+CSS = ['assets/suite-core.css', 'src/app.css', 'src/sheet.css', 'assets/jamm-lux.css']
 JS = [
     'assets/glyphs.js',
     'src/core-util.js', 'src/core-midi.js', 'src/core-notation.js', 'src/core-musicxml.js',
@@ -24,6 +24,12 @@ def esc_script(s):
 
 tpl = read('src/index.template.html')
 css = '\n'.join(read(p) for p in CSS if os.path.exists(os.path.join(HERE, p)))
+# JAMM Lux fonts (OFL): embedded when the files are there (CI fetches them); otherwise the system fonts stand in
+import base64, glob
+for fam, pat in (('Manrope', 'assets/fonts/Manrope*.ttf'), ('Urbanist', 'assets/fonts/Urbanist*.ttf')):
+    for fp in sorted(glob.glob(os.path.join(HERE, pat))):
+        b = base64.b64encode(open(fp, 'rb').read()).decode()
+        css += "\n@font-face { font-family: %s; font-style: normal; font-weight: 100 900; font-display: swap; src: url(data:font/ttf;base64,%s) format('truetype'); }" % (fam, b)
 js = '\n'.join('/* ---- %s ---- */\n%s' % (p, read(p)) for p in JS if os.path.exists(os.path.join(HERE, p)))
 PDFJS = os.path.join(os.environ.get('PDFJS_BUILD', '/opt/npm-tools/node_modules/pdfjs-dist/legacy/build'), '')
 def block(id_, path):

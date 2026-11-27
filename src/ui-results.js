@@ -82,6 +82,8 @@
       h('button', { class: 'ds-btn ds-btn--ghost ds-btn--icon', type: 'button', 'aria-label': 'Dismiss the tip', onclick: done }, UI.icon('close')));
     paint();
     root.appendChild(card);
+    // shown once: it will not come back on the next start, even if it was never dismissed
+    S.settings.hintDone = true; S.saveSettings();
     if (W.free) W.free.onChange(paint);
     // gone for good once the player starts: Play in a song, or the first note in Freeplay
     E.on('change', () => { if (E.playing) done(); });

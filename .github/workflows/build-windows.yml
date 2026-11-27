@@ -45,6 +45,17 @@ jobs:
           npm install --no-audit --no-fund --prefix pdfjs pdfjs-dist@6.2.108
           "PDFJS_BUILD=" + (Resolve-Path 'pdfjs/node_modules/pdfjs-dist/legacy/build').Path | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Fetch the JAMM Lux fonts (Manrope and Urbanist, SIL Open Font License)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force assets/fonts | Out-Null
+          foreach ($f in @(@('manrope','Manrope%5Bwght%5D.ttf','Manrope-Variable.ttf'), @('urbanist','Urbanist%5Bwght%5D.ttf','Urbanist-Variable.ttf'))) {
+            Invoke-WebRequest "https://raw.githubusercontent.com/google/fonts/main/ofl/$($f[0])/$($f[1])" -OutFile "assets/fonts/$($f[2])" -ErrorAction Stop
+            $len = (Get-Item "assets/fonts/$($f[2])").Length
+            if ($len -lt 50000) { throw "font $($f[0]) did not download ($len bytes)" }
+            "{0}: {1:N0} KB" -f $f[0], ($len / 1KB)
+          }
+
       - name: Build the web app
         run: python -I build.py
 

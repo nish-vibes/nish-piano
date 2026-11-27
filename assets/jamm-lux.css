@@ -1,0 +1,125 @@
+/* JAMM Lux, the owner's design system (tokens.json + components/bundle.css of "JAMM Lux", from direction B2 Golden Hour).
+   One theme: dark. It maps JAMM Lux tokens onto the variable names the app's components already use,
+   then skins those components: pill controls, peach for selected, orange for the one action, peach labels.
+   Fonts: Urbanist (display) and Manrope (text), embedded by build.py when assets/fonts holds them. */
+
+:root {
+  /* primitives */
+  --ink-950: #0D0D0D; --ink-900: #1A1A1A; --ink-800: #262626; --white: #FAF8F6;
+  --peach-200: #FFD2B4; --orange-400: #FF9C60; --orange-500: #FE8B48; --orange-600: #E8763A;
+  --coral-400: #FF7A7A; --blue-300: #8FB0FF; --ember-950: #2A1206;
+  /* semantic */
+  --surface-base: var(--ink-950); --surface-raised: var(--ink-900); --surface-overlay: var(--ink-800);
+  --text-primary: var(--white); --text-secondary: rgba(250, 248, 246, 0.86); --text-tertiary: rgba(250, 248, 246, 0.7);
+  --text-label: var(--peach-200); --text-on-accent: var(--ink-950);
+  --line-subtle: rgba(250, 248, 246, 0.12); --line-control: rgba(250, 248, 246, 0.4);
+  --accent: var(--orange-500); --accent-hover: var(--orange-400); --accent-pressed: var(--orange-600);
+  --selected: var(--peach-200); --focus-ring: var(--orange-500);
+  --state-cancelled: var(--coral-400); --state-info: var(--blue-300);
+  --state-disabled-fill: rgba(250, 248, 246, 0.12); --state-disabled-text: rgba(250, 248, 246, 0.45);
+  --control-soft: rgba(250, 248, 246, 0.14);
+  /* shape, depth, type */
+  --radius-tag: 8px; --radius-thumb: 12px; --radius-panel: 20px; --radius-sheet: 24px; --radius-card: 32px; --radius-pill: 999px;
+  --shadow-card: 0 40px 100px rgba(13, 13, 13, 0.55);
+  --glass-edge: inset 0 1px 0 rgba(250, 248, 246, 0.16), inset 0 0 0 1px rgba(250, 248, 246, 0.06);
+  --shadow-accent: 0 8px 24px rgba(254, 139, 72, 0.35);
+  --space-5: 20px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+  --font-display: Urbanist, Manrope, system-ui, sans-serif;
+  --font-sans: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.2, .6, .3, 1);
+}
+
+/* every appearance is JAMM Lux dark */
+:root, [data-theme] {
+  --background: var(--surface-base); --foreground: var(--text-primary);
+  --card: var(--surface-raised); --card-foreground: var(--text-primary);
+  --popover: var(--surface-overlay); --popover-foreground: var(--text-primary);
+  --secondary: var(--surface-overlay); --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-raised); --muted-foreground: var(--text-tertiary);
+  --border: var(--line-subtle); --input: var(--line-control); --ring: var(--focus-ring);
+  --sidebar: var(--surface-raised); --sidebar-foreground: var(--text-primary); --sidebar-border: var(--line-subtle);
+  --sidebar-accent: var(--surface-overlay); --sidebar-accent-foreground: var(--text-primary);
+  --primary: var(--accent); --primary-foreground: var(--text-on-accent); --primary-ink: var(--orange-400);
+  --primary-lighter: var(--accent-hover); --primary-darker: var(--accent-pressed);
+  --destructive: var(--state-cancelled); --destructive-foreground: var(--ink-950); --success: #5FD39A; --warning: #F2B84B;
+  --shadow-raised: none; --shadow-popover: var(--shadow-card), var(--glass-edge);
+  --radius-sm: var(--radius-tag); --radius-md: 12px; --radius-lg: var(--radius-panel);
+  --hand-left: var(--blue-300); --hand-left-ink: var(--blue-300); --staff-line: rgba(250, 248, 246, 0.55);
+  color-scheme: dark;
+}
+
+body { font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
+
+/* buttons: pills, soft by default, orange only for the action that matters */
+.ds-btn { border-radius: var(--radius-pill); font-weight: 700; transition: background-color 200ms var(--ease), transform 120ms var(--ease), box-shadow 200ms var(--ease); }
+.ds-btn:active:not([disabled]) { transform: scale(.97); }
+.ds-btn--ghost { color: var(--text-primary); }
+.ds-btn--ghost:hover, .ds-btn--outline:hover, .ds-btn--secondary:hover { background: var(--control-soft); }
+.ds-btn--outline { background: transparent; border-color: var(--line-control); }
+.ds-btn--secondary { background: var(--control-soft); border-color: transparent; }
+.ds-btn--primary { border-color: transparent; }
+.ds-btn[disabled], .ds-btn.is-disabled { background: var(--state-disabled-fill); color: var(--state-disabled-text); border-color: transparent; }
+.ds-btn--link { color: var(--orange-400); }
+.tb-right > .ds-btn--ghost { background: var(--control-soft); }
+.ds-input { border-radius: var(--radius-pill); background: var(--surface-raised); padding: 0 16px; }
+
+/* selected = peach with ink text (segments, tabs, toggles) */
+.seg, .ds-tabs, .metro-pair, .bpm-step { border-radius: var(--radius-pill); }
+.seg, .ds-tabs { background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--line-subtle); padding: 3px; }
+.seg-btn, .ds-tab { border-radius: var(--radius-pill); font-weight: 700; color: var(--text-secondary); }
+.seg-btn[aria-checked="true"], .ds-tab[aria-selected="true"], .ds-tab[aria-pressed="true"], .seg .seg-btn[aria-pressed="true"] { background: var(--selected); color: var(--text-on-accent); box-shadow: none; }
+.tb-toggle[aria-pressed="true"], .metro-pair .tb-toggle[aria-pressed="true"], .loop-toggle[aria-pressed="true"] { background: var(--control-soft); color: var(--text-label); box-shadow: inset 0 0 0 1px var(--text-label); }
+.free-btn[aria-pressed="true"] { background: var(--selected); color: var(--text-on-accent); box-shadow: none; }
+.pop-toggle[aria-pressed="true"], .inst-main .inst-btn[aria-pressed="true"] { background: var(--selected); color: var(--text-on-accent); border-color: transparent; }
+.inst-layer .inst-btn[aria-pressed="true"] { background: var(--blue-300); color: var(--text-on-accent); }
+.inst-btn { border-radius: var(--radius-pill); }
+.metro-pair { border-color: var(--line-control); }
+.bpm-step { border-color: var(--line-control); }
+.bpm-val { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; border-color: var(--line-subtle); }
+
+/* the one orange action in the bar: Play */
+.play-btn { width: 56px; height: 36px; border-color: transparent; box-shadow: none; }
+.play-btn:hover { box-shadow: var(--shadow-accent); }
+.rec-btn { border-color: var(--line-control); background: var(--control-soft); }
+
+/* type: Urbanist names, peach labels */
+.tb-title, .ds-h1, .ds-h2, .empty-title, .dialog-head .ds-h2, .results-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
+.empty-title { font-size: 28px; line-height: 32px; }
+.pop-title, .pop-h, .menu-title, .kw-title, .lib-head .ds-caption.label {
+  font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-label);
+}
+.ds-caption { font-weight: 500; color: var(--text-tertiary); }
+.ds-label, .ds-control-text { font-weight: 600; }
+.bpm-val, .kw-val, .rec-time, .loop-sum { font-variant-numeric: tabular-nums; }
+
+/* surfaces: ink ground, solid raised panels, one soft shadow */
+.topbar { background: var(--surface-base); border-bottom: 1px solid var(--line-subtle); }
+.timeline { background: var(--surface-base); }
+.ds-popover, .dialog { border: 0; border-radius: var(--radius-panel); box-shadow: var(--shadow-popover); background: var(--surface-overlay); }
+.dialog { border-radius: var(--radius-sheet); background: var(--surface-raised); box-shadow: var(--shadow-card), var(--glass-edge); padding: var(--space-6) var(--space-6) var(--space-5); }
+.dialog-back { background: rgba(13, 13, 13, 0.64); backdrop-filter: blur(8px); }
+.menu-item { border-radius: var(--radius-md); font-weight: 600; }
+.menu-item:hover { background: var(--control-soft); }
+.hint { border-radius: var(--radius-panel); background: var(--surface-overlay); border: 0; box-shadow: var(--shadow-card), var(--glass-edge); }
+.ds-badge { border-radius: var(--radius-tag); background: var(--control-soft); }
+.ds-switch { background: var(--control-soft); border-color: var(--line-control); }
+.ds-switch.is-on { background: var(--selected); border-color: transparent; }
+.ds-switch.is-on::after { background: var(--text-on-accent); }
+.range { accent-color: var(--accent); }
+.tip::after { border-radius: var(--radius-tag); font-weight: 600; }
+
+/* focus: orange ring on everything */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* empty start */
+.empty-start { background: var(--surface-base); }
+.empty-start .ds-btn { height: 52px; padding: 0 28px; font-size: 16px; }
+.empty-start .ds-btn:hover { box-shadow: var(--shadow-accent); }
+
+/* motion respects the setting */
+@media (prefers-reduced-motion: reduce) { .ds-btn, .ds-btn:active:not([disabled]) { transition: none; transform: none; } }
+
+/* keys: warm white and ink, orange when pressed */
+.key.white { background: var(--text-primary); border-color: rgba(13, 13, 13, 0.35); }
+.key.black { background: var(--ink-800); border-color: var(--ink-950); }
+.keys-wrap { border-top: 1px solid var(--line-subtle); }

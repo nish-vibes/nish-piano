@@ -252,17 +252,12 @@
 
   P.more = function (anchor) {
     const item = (text, fn) => h('button', { class: 'menu-item', role: 'menuitem', type: 'button', onclick: () => { UI.closePopover(false); fn(); } }, text);
-    const cur = S.settings.appearance;
-    const apps = [['auto', 'System'], ['light', 'Light'], ['dark', 'Dark'], ['light-hc', 'Light, increased contrast'], ['dark-hc', 'Dark, increased contrast']];
     const box = h('div', { class: 'menu', role: 'menu' },
       item('Import file', () => W.library.pickAndImport()),
       item('Library', () => W.library.open()),
       item('Correct notes', () => W.editor.start()),
       item('Export MIDI', () => W.app.exportCurrentMidi()),
       item('Export video', () => P.exportVideo()),
-      h('div', { class: 'menu-sep' }),
-      h('div', { class: 'pop-title menu-title', text: 'Appearance' }),
-      h('div', { role: 'group', 'aria-label': 'Appearance' }, apps.map(([v, t]) => h('button', { class: 'menu-item', role: 'menuitemradio', 'aria-checked': String(v === cur), type: 'button', onclick: () => { W.app.setAppearance(v); UI.closePopover(false); } }, h('span', { class: 'menu-check' }, v === cur ? UI.icon('check') : null), t))),
       h('div', { class: 'menu-sep' }),
       item('Keyboard shortcuts', () => P.shortcuts()),
       item('Back up library', () => W.library.backup()),

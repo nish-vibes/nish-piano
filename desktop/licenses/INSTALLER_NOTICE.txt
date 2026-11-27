@@ -22,3 +22,5 @@ ASIO is a trademark and software of Steinberg Media Technologies GmbH.
 
 Piano sound: Upright Piano KW by FreePats (https://freepats.zenvoid.org/), CC0 1.0 public domain.
 Installed in resources\sounds\upright-kw with its credits and the set's own readme.
+
+Fonts: Manrope (Mikhail Sharanda) and Urbanist (Corey Hu), SIL Open Font License 1.1, built into the app.

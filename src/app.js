@@ -11,6 +11,7 @@
   const mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const mqContrast = window.matchMedia ? window.matchMedia('(prefers-contrast: more)') : null;
   App.resolveTheme = function (a) {
+    return 'dark'; // JAMM Lux has one theme
     if (a !== 'auto') return a;
     const dark = mqDark && mqDark.matches, hc = mqContrast && mqContrast.matches;
     return (dark ? 'dark' : 'light') + (hc ? '-hc' : '');
@@ -179,13 +180,15 @@
     applySettings();
     await W.library.migrateV1();
     W.library.bindDrop(document.getElementById('app'));
-    W.results.hint(Sh.el.stage);
     if (W.naudio) W.naudio.boot();
     W.input.init();
     Sh.bindFree();
     const last = S.settings.lastSong && S.find(S.settings.lastSong);
     const firstRec = S.records.slice().sort((a, b) => a.order - b.order)[0];
     if (last || firstRec) App.openSong(last ? last.id : firstRec.id); else App.openBlank();
+    // the first-use tip belongs to a real song: it appears when one is open, once
+    const tip = () => { if (E.song && E.song.id !== 'blank') W.results.hint(Sh.el.stage); };
+    tip(); E.on('song', tip);
     Sh.start();
     readyRes();
     window.addEventListener('pagehide', () => { S.flush(); S.saveSettingsNow(); });
