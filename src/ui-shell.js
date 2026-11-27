@@ -35,16 +35,21 @@
     el.hands = UI.seg('Hands to practise', [['L', 'L'], ['both', 'Both'], ['R', 'R']], E.opts.hands, (v) => E.setOptions({ hands: v }));
     el.hands.classList.add('tb-hands'); el.hands.title = 'Hands to practise: left, both or right (H)'; el.hands.querySelector('[data-v=L]').title = 'Left hand only'; el.hands.querySelector('[data-v=R]').title = 'Right hand only'; el.hands.hidden = !E.opts.wait;
     el.bAlong = toggle('speaker', 'Play along (P)', () => E.setOptions({ playAlong: !E.opts.playAlong }));
+    // tempo fields take a typed whole number; Enter or leaving the field applies it
+    const numIn = (label, apply) => { const i = h('input', { class: 'bpm-val', type: 'number', inputmode: 'numeric', min: '20', max: '300', step: '1', 'aria-label': label });
+      const go = () => { const v = Math.round(Number(i.value)); if (Number.isFinite(v) && v > 0) apply(v); else onChange(); };
+      i.addEventListener('change', go); i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { go(); i.blur(); } if (e.key === 'Escape') { onChange(); i.blur(); } });
+      return i; };
     el.bMetro = toggle('metronome', 'Metronome (M)', () => E.setOptions({ metronome: !E.opts.metronome }));
     // the metronome's tempo is the song's tempo at the chosen speed; stepping it changes the speed
-    el.metroBpm = h('span', { class: 'bpm-val', text: '' });
+    el.metroBpm = numIn('Metronome tempo, beats per minute', (v) => { if (!E.song) return; const base = E.bpmAt(E.q) || 100; E.setOptions({ speed: v / base }); });
     const stepSong = (d) => { if (!E.song) return; const base = E.bpmAt(E.q) || 100, cur = Math.round(base * E.opts.speed); let sp = Math.round(((cur + d) / base) * 100) / 100; if (sp === E.opts.speed) sp += d * 0.01; E.setOptions({ speed: sp }); };
     el.songBpm = h('span', { class: 'bpm-step song-bpm', role: 'group', 'aria-label': 'Metronome tempo in beats per minute', title: 'Metronome tempo (beats per minute)' },
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Slower', title: 'Slower', onclick: () => stepSong(-1) }, UI.icon('minus')), el.metroBpm,
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Faster', title: 'Faster', onclick: () => stepSong(1) }, UI.icon('plus')));
     el.metroGroup = h('span', { class: 'tb-group tb-toggles metro-song', role: 'group', 'aria-label': 'Metronome' }, el.bMetro, el.songBpm);
     // Freeplay centre: tempo stepper, a second metronome toggle and count-in, shown next to Record
-    el.bpmVal = h('span', { class: 'bpm-val', text: '' });
+    el.bpmVal = numIn('Freeplay tempo, beats per minute', (v) => W.free.setBpm(v));
     el.bpm = h('span', { class: 'bpm-step', role: 'group', 'aria-label': 'Tempo' },
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Slower', title: 'Slower', onclick: () => W.free.setBpm(W.free.bpm() - 1) }, UI.icon('minus')), el.bpmVal,
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Faster', title: 'Faster', onclick: () => W.free.setBpm(W.free.bpm() + 1) }, UI.icon('plus')));
@@ -52,7 +57,7 @@
     el.bCount = h('button', { class: 'ds-btn ds-btn--ghost tb-toggle count-btn tip', type: 'button', 'aria-pressed': 'true', 'aria-label': 'Count in one bar before recording', 'data-tip': 'Count in one bar before recording', onclick: () => W.free.setCountIn(!W.free.countIn()) }, 'Count-in');
     // metronome and count-in are one control: both are about the click
     el.metroPair = h('span', { class: 'metro-pair', role: 'group', 'aria-label': 'Click' }, el.bMetro2, el.bCount);
-    el.freeCenter = h('span', { class: 'free-center' }, el.bpm, el.metroPair);
+    el.freeCenter = h('span', { class: 'free-center' }, el.metroPair, el.bpm);
     el.bPractice = iconBtn('sliders', 'Practice options', () => W.popovers.practice(el.bPractice), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
     el.bSound = iconBtn('piano', 'Sound and devices', () => W.popovers.sound(el.bSound), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
     // named menus where there is room, icons only on narrow windows
@@ -62,7 +67,7 @@
     el.topbar = h('header', { class: 'topbar' },
       h('div', { class: 'tb-left chrome' }, el.titleBtn, h('span', { class: 'tb-group' }, el.bFree)),
       h('div', { class: 'tb-center' }, h('span', { class: 'chrome tb-group tb-transport' }, el.restart, el.prev, el.next, el.bLoop), el.play, el.bRec, el.freeCenter),
-      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait, el.hands), h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong), el.metroGroup, el.views, el.bPractice, el.bSound, el.bMore));
+      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait, el.hands), el.metroGroup, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong), el.views, el.bPractice, el.bSound, el.bMore));
     el.timeline = h('div', { class: 'timeline chrome' });
     // stage
     el.wfCanvas = h('canvas', { class: 'wf-canvas', 'aria-label': 'Waterfall of falling notes', role: 'img' });
@@ -117,7 +122,8 @@
     el.bMetro.setAttribute('aria-pressed', String(!!E.opts.metronome)); el.bMetro2.setAttribute('aria-pressed', String(!!E.opts.metronome));
     el.bLoop.setAttribute('aria-pressed', String(!!E.opts.loop));
     el.hands.hidden = !E.opts.wait; el.hands.setValue(E.opts.hands);
-    el.metroBpm.textContent = songBpm();
+    if (document.activeElement !== el.metroBpm) el.metroBpm.value = String(songBpm());
+    el.bpm.hidden = !E.opts.metronome;
     if (!p) Sh.wake();
     else Sh.wake();
     mark();
@@ -125,7 +131,7 @@
   function onSong() {
     const s = E.song;
     el.title.textContent = s.title;
-    el.metroBpm.textContent = songBpm();
+    el.metroBpm.value = String(songBpm());
     el.empty.hidden = s.id !== 'blank';
     const approx = s.notation && s.notation.approximate;
     // a quiet note, only when the notation is not the file's own
@@ -346,7 +352,7 @@
       el.title.textContent = E.song ? E.song.title : '';
       el.titleNote.textContent = F.active && E.song ? 'paused' : '';
       el.titleBtn.classList.toggle('is-parked', F.active);
-      el.bpmVal.textContent = F.bpm() + ' BPM';
+      if (document.activeElement !== el.bpmVal) el.bpmVal.value = String(F.bpm());
       el.bCount.setAttribute('aria-pressed', String(F.countIn()));
       clearInterval(timer);
       if (F.recording) { const tick = () => { el.recTime.textContent = F.inCountIn() ? 'Count-in' : fmt(Math.max(0, F.elapsed())); }; tick(); timer = setInterval(tick, 250); } else el.recTime.textContent = '';

@@ -183,12 +183,15 @@
     if (W.naudio) W.naudio.boot();
     W.input.init();
     Sh.bindFree();
+    // every start: Freeplay, metronome off
+    E.opts.metronome = false; S.settings.metronome = false;
     const last = S.settings.lastSong && S.find(S.settings.lastSong);
     const firstRec = S.records.slice().sort((a, b) => a.order - b.order)[0];
     if (last || firstRec) App.openSong(last ? last.id : firstRec.id); else App.openBlank();
     // the first-use tip belongs to a real song: it appears when one is open, once
     const tip = () => { if (E.song && E.song.id !== 'blank') W.results.hint(Sh.el.stage); };
     tip(); E.on('song', tip);
+    W.free.enter();
     Sh.start();
     readyRes();
     window.addEventListener('pagehide', () => { S.flush(); S.saveSettingsNow(); });

@@ -97,12 +97,12 @@
   WF.fxAlive = () => WF.free || FX.bursts.length + FX.parts.length + FX.beams.length + FX.shakes.size + FX.ignite.size + FX.rays.size + FX.trails.length > 0;
   WF.clearFx = function () { FX.bursts.length = FX.parts.length = FX.beams.length = 0; FX.shakes.clear(); FX.ignite.clear(); FX.lastSpark.clear(); FX.rays.clear(); FX.trails.length = 0; FX.lastQ = null; WF.dirty = true; };
   const R = Math.random;
-  /** Star dust thrown up from the strike line above a key. */
+  /** Cosmic water: droplets thrown up from the strike line, falling back under their own weight. */
   function dust(midi, hand, count, power) {
     const kr = G.keyRect(midi), H = palette()[hand];
     for (let k = 0; k < count && FX.parts.length < MAX_PARTS; k++) {
       const big = R() < 0.22;
-      FX.parts.push({ kind: 0, x: kr.x + kr.w * (0.2 + 0.6 * R()), y: WF.h - 2, vx: (R() - 0.5) * 150 * power, vy: -(110 + R() * 250) * power, life: 0.55 + R() * 0.55, age: 0, size: big ? 1.6 + R() * 0.9 : 0.7 + R() * 0.8, c: H.spark[R() < 0.45 ? 0 : 1], tw: R() * 6.283 });
+      FX.parts.push({ kind: 2, x: kr.x + kr.w * (0.2 + 0.6 * R()), y: WF.h - 2, vx: (R() - 0.5) * 120 * power, vy: -(150 + R() * 230) * power, life: 0.7 + R() * 0.5, age: 0, size: big ? 1.7 + R() * 0.8 : 0.9 + R() * 0.7, c: H.spark[R() < 0.45 ? 0 : 1], tw: R() * 6.283 });
     }
   }
   const hidden = () => (W.storage.viewOverride || W.storage.settings.view) === 'sheet'; // nothing is drawn then, so nothing is queued
@@ -114,7 +114,7 @@
       FX.ignite.set(e.i, t); dust(e.midi, e.hand, 14, 1);
       // a few stars let go along the edges of the bar itself
       const kr = G.keyRect(e.midi), H = palette()[e.hand], d = E.get().nd[e.i], len = WF.map ? Math.min(WF.h * 0.9, d * WF.map.ppq) : 40;
-      for (let k = 0; k < 7 && FX.parts.length < MAX_PARTS; k++) { const left = R() < 0.5; FX.parts.push({ kind: 0, x: kr.x + (left ? 1 : kr.w - 1), y: WF.h - 4 - R() * len, vx: (left ? -1 : 1) * (18 + R() * 55), vy: -(8 + R() * 50), life: 0.45 + R() * 0.45, age: 0, size: R() < 0.3 ? 1.7 + R() * 0.6 : 0.7 + R() * 0.7, c: H.spark[R() < 0.5 ? 0 : 1], tw: R() * 6.283, float: true }); }
+      for (let k = 0; k < 7 && FX.parts.length < MAX_PARTS; k++) { const left = R() < 0.5; FX.parts.push({ kind: 2, x: kr.x + (left ? 1 : kr.w - 1), y: WF.h - 4 - R() * len, vx: (left ? -1 : 1) * (10 + R() * 30), vy: 20 + R() * 40, life: 0.5 + R() * 0.4, age: 0, size: 0.9 + R() * 0.8, c: H.spark[R() < 0.5 ? 0 : 1], tw: R() * 6.283 }); }
     }
     WF.dirty = true;
   });
@@ -246,23 +246,28 @@
       glassBar(ctx, P, P[tr.hand], tr.hand, x, y, w, Math.max(5, Math.round(bot - y)), tr.t1 == null ? 1 : 0, false, null);
     }
   }
+  /** A hit lands like a drop on a dark, starlit pool: rings spread across the surface at the strike line. */
   function drawBursts(ctx, P, now, h) {
     for (let k = FX.bursts.length - 1; k >= 0; k--) {
-      const b = FX.bursts[k], t = (now - b.t0) / 560;
+      const b = FX.bursts[k], t = (now - b.t0) / 950;
       if (t >= 1) { FX.bursts.splice(k, 1); continue; }
       const kr = G.keyRect(b.midi), cx = kr.x + kr.w / 2, H = P[b.hand], calm = still();
-      const u = Math.min(kr.w, 30) + 8; // effect size follows the key, within reason
-      const e = calm ? 0.6 : easeOut(t), fade = (1 - t) * (1 - t);
-      lineGlow(ctx, cx, h, u * (1.0 + 1.7 * e), 0.66, H, 0.8 * fade);
+      const u = Math.min(kr.w, 30) + 8;
+      const fade = (1 - t) * (1 - t);
+      lineGlow(ctx, cx, h, u * (0.9 + 0.8 * (calm ? 0.6 : easeOut(t))), 0.5, H, 0.45 * fade);
       if (calm) continue;
-      // shock ring: a soft flat arc opening along the strike line, like a planet's ring seen from the side
-      const rx = u * (0.45 + 1.3 * e), ry = Math.max(2, rx * 0.32);
-      ctx.beginPath(); ctx.ellipse(cx, h - 1, rx, ry, 0, Math.PI, 2 * Math.PI);
-      ctx.strokeStyle = css(H.c, 0.3 * (1 - t)); ctx.lineWidth = 4; ctx.stroke();
-      ctx.strokeStyle = css(H.line, 0.8 * (1 - t)); ctx.lineWidth = 1.2; ctx.stroke();
-      // four-point glint, quick
-      const g = Math.max(0, 1 - t / 0.42);
-      star4(ctx, cx, h - 3, u * (0.4 + 1.1 * easeOut(Math.min(1, t / 0.2))), H.glint, g * g, 1.3);
+      // three rings, one after another, flattened like water seen from the side
+      for (let r = 0; r < 3; r++) {
+        const tr = (t - r * 0.16) / (1 - r * 0.16);
+        if (tr <= 0) continue;
+        const e = easeOut(tr), rx = u * (0.35 + 1.9 * e), ry = Math.max(1.5, rx * 0.2), a = (1 - tr) * (1 - tr) * (r ? 0.6 : 1);
+        ctx.beginPath(); ctx.ellipse(cx, h - 2, rx, ry, 0, 0, 2 * Math.PI);
+        ctx.strokeStyle = css(H.c, 0.22 * a); ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.strokeStyle = css(H.line, 0.7 * a); ctx.lineWidth = 1; ctx.stroke();
+      }
+      // the drop's crown: a short column that rises and falls back
+      const c = Math.max(0, 1 - t / 0.35), ch = u * 0.9 * Math.sin(Math.min(1, t / 0.35) * Math.PI);
+      if (c > 0) { const g = ctx.createLinearGradient(0, h - ch, 0, h); g.addColorStop(0, css(H.light, 0)); g.addColorStop(1, css(H.light, 0.5 * c)); ctx.fillStyle = g; ctx.fillRect(cx - 1.5, h - ch, 3, ch); }
     }
   }
   function drawParts(ctx, dt) {
@@ -271,7 +276,13 @@
       p.age += dt;
       if (p.age >= p.life) { FX.parts.splice(k, 1); continue; }
       const f = 1 - p.age / p.life;
-      if (p.kind === 0) {
+      if (p.kind === 2) {
+        p.vy += 560 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y > WF.h - 1) { FX.parts.splice(k, 1); continue; }
+        const a = Math.pow(f, 1.1) * 0.85, sp = Math.hypot(p.vx, p.vy) || 1, len = Math.min(7, sp * 0.018) + p.size;
+        ctx.strokeStyle = css(p.c, a); ctx.lineWidth = p.size * 1.3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - (p.vx / sp) * len, p.y - (p.vy / sp) * len); ctx.stroke();
+      } else if (p.kind === 0) {
         p.vy += (p.float ? 30 : 230) * dt; p.vx *= 1 - Math.min(1, 1.6 * dt); p.x += p.vx * dt; p.y += p.vy * dt;
         const a = Math.pow(f, 1.4) * (0.72 + 0.28 * Math.sin(p.tw + p.age * 19));
         ctx.fillStyle = css(p.c, a); ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.55 + 0.45 * f), 0, 6.2832); ctx.fill();

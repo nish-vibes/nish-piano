@@ -123,3 +123,22 @@ body { font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: 
 .key.white { background: var(--text-primary); border-color: rgba(13, 13, 13, 0.35); }
 .key.black { background: var(--ink-800); border-color: var(--ink-950); }
 .keys-wrap { border-top: 1px solid var(--line-subtle); }
+
+/* header: lighter type, a capped song name */
+.topbar .ds-btn, .topbar .ds-tab, .topbar .seg-btn, .topbar .bpm-val { font-weight: 500; }
+.topbar .tb-title { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
+.title-btn { max-width: 240px; }
+.tb-left { gap: var(--space-2); min-width: 0; }
+@media (max-width: 1279px) { .title-btn { max-width: 160px; } }
+/* tempo fields */
+input.bpm-val { width: 52px; min-width: 52px; height: 30px; padding: 0; border: 0; border-left: 1px solid var(--line-subtle); border-right: 1px solid var(--line-subtle); background: transparent; color: var(--text-primary); text-align: center; font: 500 13px/30px var(--font-sans); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+input.bpm-val::-webkit-outer-spin-button, input.bpm-val::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.bpm-step[hidden] { display: none !important; }
+/* Freeplay: Play and Record keep their places; metronome and tempo follow Record */
+.tb-center { position: relative; }
+.app.is-free .play-btn { display: inline-flex; }
+.app.is-free .tb-transport { display: inline-flex; visibility: hidden; }
+.app.is-free .free-center { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: var(--space-2); white-space: nowrap; }
+/* Freeplay keeps the right side's width, so the centre (Play, Record) does not move */
+.app.is-free .view-switch, .app.is-free .tb-toggles, .app.is-free .metro-song { display: inline-flex; visibility: hidden; }
+.app.is-free .tb-hands { visibility: hidden; }
