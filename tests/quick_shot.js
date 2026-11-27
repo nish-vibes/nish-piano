@@ -13,7 +13,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
     await page.waitForTimeout(500);
     await page.hover('.keys-scroll'); await page.waitForTimeout(250);
     await page.screenshot({ path: `/tmp/q_${scheme}.png` });
-    if (scheme === 'dark') { await page.click('[aria-label="Sound and devices"]'); await page.waitForTimeout(250); await page.screenshot({ path: '/tmp/q_sound.png' }); await page.keyboard.press('Escape'); }
+    if (scheme === 'dark') { await page.click('[aria-label="Devices and sound"]'); await page.waitForTimeout(250); await page.screenshot({ path: '/tmp/q_sound.png' }); await page.keyboard.press('Escape'); }
     console.log(scheme, (await page.evaluate(() => window.WapiroTest.state())).view, errs.join('|') || 'no errors');
     await ctx.close();
   }

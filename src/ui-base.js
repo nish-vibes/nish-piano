@@ -27,6 +27,7 @@
     prev: '<path d="M10 5l-7 5 7 5z"/><path d="M17 5l-7 5 7 5z"/>',
     next: '<path d="M10 5l7 5-7 5z"/><path d="M3 5l7 5-7 5z"/>',
     wait: '<path d="M5 2.5h10"/><path d="M5 17.5h10"/><path d="M5.83 2.5C5.83 6.67 9.73 8.84 9.73 10.15C9.73 11.25 5.83 13.33 5.83 17.5"/><path d="M14.17 2.5C14.17 6.67 10.27 9.8 10.27 9.8C10.27 9.8 14.17 13.33 14.17 17.5"/>',
+    countIn: '<path d="M4 14.5v1.5"/><path d="M8 11.5v4.5"/><path d="M12 8.5v7.5"/><path d="M16 5v11"/>',
     metronome: '<path d="M7 3h6l3 14H4z"/><path d="M4.8 13.5h10.4"/><path d="M10 13.5l4-8"/>',
     speakerOff: '<path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13 7.5l5 5"/><path d="M18 7.5l-5 5"/>',
     piano: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M7 4v12"/><path d="M10 4v12"/><path d="M13 4v12"/><path d="M6 4h2v6H6z" fill="currentColor"/><path d="M12 4h2v6h-2z" fill="currentColor"/>',
@@ -56,6 +57,11 @@
     undo: '<path d="M7 5L4 8l3 3"/><path d="M4 8h8a4 4 0 010 8H9"/>',
     redo: '<path d="M13 5l3 3-3 3"/><path d="M16 8H8a4 4 0 000 8h3"/>',
     music: '<path d="M8 15V5l8-2v10"/><circle cx="6" cy="15" r="2"/><circle cx="14" cy="13" r="2"/>',
+  };
+  /** One control shown; hovering it (or focusing inside) reveals the rest beside or over it. */
+  UI.reveal = function (cls, trigger, panel) {
+    panel.classList.add('reveal-panel');
+    return h('span', { class: 'reveal ' + cls }, trigger, panel);
   };
   UI.icon = function (name) {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

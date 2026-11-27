@@ -27,13 +27,16 @@
     el.bRec = h('button', { class: 'ds-btn tip rec-btn', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Record (R)', 'data-tip': 'Record (R)', onclick: () => W.free.toggleRecording() }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), el.recTime);
     el.play = h('button', { class: 'ds-btn ds-btn--primary play-btn', type: 'button', 'aria-label': 'Play', onclick: () => W.app.togglePlay() }, UI.icon('play'));
     el.views = h('div', { class: 'ds-tabs view-switch', role: 'group', 'aria-label': 'View' }, VIEWS.map(([v, t]) => h('button', { class: 'ds-tab', type: 'button', 'aria-pressed': 'false', 'data-view': v, onclick: () => W.app.setView(v) }, t)));
+    el.viewNow = h('button', { class: 'ds-btn ds-btn--ghost rv-now', type: 'button', 'aria-label': 'View', onclick: () => { const i = VIEWS.findIndex(([v]) => v === (S.viewOverride || S.settings.view)); W.app.setView(VIEWS[(i + 1) % VIEWS.length][0]); } });
+    el.viewWrap = UI.reveal('rv-over rv-end view-reveal', el.viewNow, el.views);
     const toggle = (name, label, fn) => h('button', { class: 'ds-btn ds-btn--icon ds-btn--ghost tip tb-toggle', type: 'button', 'aria-label': label, 'data-tip': label, 'aria-pressed': 'false', onclick: fn }, UI.icon(name));
     el.bWait = toggle('wait', 'Wait for me (W)', () => E.setOptions({ wait: !E.opts.wait, countIn: null }));
     // labelled, so the mode can be read without hovering
-    el.bWait.classList.remove('ds-btn--icon'); el.bWait.classList.add('tb-wait'); el.bWait.append(h('span', { text: 'Wait' }));
+    el.bWait.classList.remove('ds-btn--icon'); el.bWait.classList.add('tb-wait'); el.bWait.append(h('span', { text: 'Wait-for-me' }));
     // hands: only meaningful while Wait is on, so it only shows then
     el.hands = UI.seg('Hands to practise', [['L', 'L'], ['both', 'Both'], ['R', 'R']], E.opts.hands, (v) => E.setOptions({ hands: v }));
-    el.hands.classList.add('tb-hands'); el.hands.title = 'Hands to practise: left, both or right (H)'; el.hands.querySelector('[data-v=L]').title = 'Left hand only'; el.hands.querySelector('[data-v=R]').title = 'Right hand only'; el.hands.hidden = !E.opts.wait;
+    el.hands.classList.add('tb-hands'); el.hands.title = 'Hands to practise: left, both or right (H)'; el.hands.querySelector('[data-v=L]').title = 'Left hand only'; el.hands.querySelector('[data-v=R]').title = 'Right hand only';     el.handsNow = h('button', { class: 'ds-btn ds-btn--ghost rv-now tip', type: 'button', 'aria-label': 'Hands to practise', 'data-tip': 'Hands to practise (H)', onclick: () => E.setOptions({ hands: { both: 'R', R: 'L', L: 'both' }[E.opts.hands] }) });
+    el.handsWrap = UI.reveal('rv-over', el.handsNow, el.hands);
     el.bAlong = toggle('speaker', 'Play along (P)', () => E.setOptions({ playAlong: !E.opts.playAlong }));
     // tempo fields take a typed whole number; Enter or leaving the field applies it
     const numIn = (label, apply) => { const i = h('input', { class: 'bpm-val', type: 'number', inputmode: 'numeric', min: '20', max: '300', step: '1', 'aria-label': label });
@@ -47,27 +50,27 @@
     el.songBpm = h('span', { class: 'bpm-step song-bpm', role: 'group', 'aria-label': 'Metronome tempo in beats per minute', title: 'Metronome tempo (beats per minute)' },
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Slower', title: 'Slower', onclick: () => stepSong(-1) }, UI.icon('minus')), el.metroBpm,
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Faster', title: 'Faster', onclick: () => stepSong(1) }, UI.icon('plus')));
-    el.metroGroup = h('span', { class: 'tb-group tb-toggles metro-song', role: 'group', 'aria-label': 'Metronome' }, el.bMetro, el.songBpm);
+    el.bCountSong = h('button', { class: 'ds-btn ds-btn--ghost ds-btn--icon tb-toggle tip', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Count in one bar before playing', 'data-tip': 'Count in one bar before playing', onclick: () => E.setOptions({ countIn: !E.effectiveCountIn() }) }, UI.icon('countIn'));
+    el.metroGroup = h('span', { class: 'tb-group tb-toggles metro-song', role: 'group', 'aria-label': 'Metronome' }, UI.reveal('rv-below', el.bMetro, h('span', { class: 'rv-row' }, el.bCountSong, el.songBpm)));
     // Freeplay centre: tempo stepper, a second metronome toggle and count-in, shown next to Record
     el.bpmVal = numIn('Freeplay tempo, beats per minute', (v) => W.free.setBpm(v));
     el.bpm = h('span', { class: 'bpm-step', role: 'group', 'aria-label': 'Tempo' },
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Slower', title: 'Slower', onclick: () => W.free.setBpm(W.free.bpm() - 1) }, UI.icon('minus')), el.bpmVal,
       h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Faster', title: 'Faster', onclick: () => W.free.setBpm(W.free.bpm() + 1) }, UI.icon('plus')));
     el.bMetro2 = toggle('metronome', 'Metronome (M)', () => E.setOptions({ metronome: !E.opts.metronome }));
-    el.bCount = h('button', { class: 'ds-btn ds-btn--ghost tb-toggle count-btn tip', type: 'button', 'aria-pressed': 'true', 'aria-label': 'Count in one bar before recording', 'data-tip': 'Count in one bar before recording', onclick: () => W.free.setCountIn(!W.free.countIn()) }, 'Count-in');
+    el.bCount = h('button', { class: 'ds-btn ds-btn--ghost ds-btn--icon tb-toggle count-btn tip', type: 'button', 'aria-pressed': 'true', 'aria-label': 'Count in one bar before recording', 'data-tip': 'Count in one bar before recording', onclick: () => W.free.setCountIn(!W.free.countIn()) }, UI.icon('countIn'));
     // metronome and count-in are one control: both are about the click
     el.metroPair = h('span', { class: 'metro-pair', role: 'group', 'aria-label': 'Click' }, el.bMetro2, el.bCount);
-    el.freeCenter = h('span', { class: 'free-center' }, el.metroPair, el.bpm);
+    el.freeCenter = h('span', { class: 'free-center' }, UI.reveal('rv-right', el.bMetro2, h('span', { class: 'rv-row' }, el.bCount, el.bpm)));
     el.bPractice = iconBtn('sliders', 'Practice options', () => W.popovers.practice(el.bPractice), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
-    el.bSound = iconBtn('piano', 'Sound and devices', () => W.popovers.sound(el.bSound), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+    el.bSound = iconBtn('piano', 'Devices and sound', () => W.popovers.sound(el.bSound), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
     // named menus where there is room, icons only on narrow windows
-    el.bPractice.classList.add('tb-menu'); el.bPractice.append(h('span', { class: 'tb-label', text: 'Practice' }));
-    el.bSound.classList.add('tb-menu'); el.bSound.append(h('span', { class: 'tb-label', text: 'Sound' }));
+        el.bSound.classList.add('tb-menu'); el.bSound.append(h('span', { class: 'tb-label', text: 'Devices' }));
     el.bMore = iconBtn('more', 'More', () => W.popovers.more(el.bMore), { 'aria-haspopup': 'menu', 'aria-expanded': 'false' });
     el.topbar = h('header', { class: 'topbar' },
       h('div', { class: 'tb-left chrome' }, el.titleBtn, h('span', { class: 'tb-group' }, el.bFree)),
       h('div', { class: 'tb-center' }, h('span', { class: 'chrome tb-group tb-transport' }, el.restart, el.prev, el.next, el.bLoop), el.play, el.bRec, el.freeCenter),
-      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait, el.hands), el.metroGroup, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong), el.views, el.bPractice, el.bSound, el.bMore));
+      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait, el.handsWrap), el.metroGroup, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong), el.viewWrap, el.bPractice, el.bSound, el.bMore));
     el.timeline = h('div', { class: 'timeline chrome' });
     // stage
     el.wfCanvas = h('canvas', { class: 'wf-canvas', 'aria-label': 'Waterfall of falling notes', role: 'img' });
@@ -121,9 +124,9 @@
     el.bAlong.textContent = ''; el.bAlong.append(UI.icon(E.opts.playAlong ? 'speaker' : 'speakerOff'));
     el.bMetro.setAttribute('aria-pressed', String(!!E.opts.metronome)); el.bMetro2.setAttribute('aria-pressed', String(!!E.opts.metronome));
     el.bLoop.setAttribute('aria-pressed', String(!!E.opts.loop));
-    el.hands.hidden = !E.opts.wait; el.hands.setValue(E.opts.hands);
+    el.handsWrap.hidden = !E.opts.wait; el.hands.setValue(E.opts.hands); el.handsNow.textContent = { L: 'L', R: 'R', both: 'Both' }[E.opts.hands];
+    el.bCountSong.setAttribute('aria-pressed', String(E.effectiveCountIn()));
     if (document.activeElement !== el.metroBpm) el.metroBpm.value = String(songBpm());
-    el.bpm.hidden = !E.opts.metronome;
     if (!p) Sh.wake();
     else Sh.wake();
     mark();
@@ -147,6 +150,7 @@
     const v = S.viewOverride || S.settings.view; // Freeplay and video export show the waterfall alone, without changing the saved view
     el.root.dataset.view = v;
     el.views.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    el.viewNow.textContent = (VIEWS.find(([k]) => k === v) || VIEWS[0])[1];
     const f = Math.max(0.2, Math.min(0.8, S.settings.split));
     el.sheetPane.style.flex = v === 'split' ? f + ' 1 0' : '1 1 0';
     el.wfPane.style.flex = v === 'split' ? 1 - f + ' 1 0' : '1 1 0';

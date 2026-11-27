@@ -55,7 +55,7 @@ const FAKE = () => {
   await T('reset');
 
   // ---- switch the engine on from the Sound menu
-  await page.click('[aria-label="Sound and devices"]');
+  await page.click('[aria-label="Devices and sound"]');
   await page.waitForSelector('.asio-switch');
   check('Sound menu shows the ASIO engine switch', await page.isVisible('.asio-switch'));
   await page.click('.asio-switch');
@@ -138,7 +138,7 @@ const FAKE = () => {
   check('if the engine stops, sound and MIDI fall back to the standard engine', st.state === 'error' && !st.native && !st.ext, JSON.stringify(st));
 
   // ---- Windows audio effects
-  await page.click('[aria-label="Sound and devices"]');
+  await page.click('[aria-label="Devices and sound"]');
   await page.waitForSelector('.asio');
   await sleep(100);
   const fxText = () => page.evaluate(() => [...document.querySelectorAll('.asio button')].map((b) => b.textContent).find((t) => /Windows audio effects/.test(t)));

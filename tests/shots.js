@@ -45,7 +45,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       }
       await shot('split', theme, async () => { await T('openSong', ids.x3); await T('setView', 'split'); await T('seekMeasure', 2); });
       await shot('popover_practice', theme, async () => { await T('openSong', ids.x1); await T('setView', 'waterfall'); await page.click('button[aria-label="Practice options"]'); });
-      await shot('popover_sound', theme, async () => { await T('setView', 'waterfall'); await page.click('button[aria-label="Sound and devices"]'); });
+      await shot('popover_sound', theme, async () => { await T('setView', 'waterfall'); await page.click('button[aria-label="Devices and sound"]'); });
       await shot('menu_more', theme, async () => { await page.click('button[aria-label="More"]'); });
       await shot('songs', theme, async () => { await page.click('.title-btn'); });
     }
