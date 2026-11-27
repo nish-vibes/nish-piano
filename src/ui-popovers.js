@@ -45,12 +45,10 @@
     track.append(band, gFrom, gTo);
     const ends = h('div', { class: 'loop-ends' }, h('span', { text: '1' }), h('span', { class: 'loop-last' }));
     const loopSec = h('div', { class: 'pop-section loop-sec' }, h('div', { class: 'loop-head' }, loopBtn, loopSum), h('div', { class: 'loop-fields' }, fromF, toF), h('div', { class: 'loop-range' }, track, ends));
-    const hands = UI.seg('Active hands', [['L', 'Left only'], ['both', 'Both'], ['R', 'Right only']], E.opts.hands, (v) => E.setOptions({ hands: v }));
-    hands.classList.add('seg-fill');
-    const box = h('div', { class: 'pop-body' }, section(null, h('div', { class: 'row-gap' }, h('div', { style: 'flex:1 1 0;min-width:0' }, speed), reset)), loopSec, section('Active hands', hands), P.handColours());
+    const box = h('div', { class: 'pop-body' }, section(null, h('div', { class: 'row-gap' }, h('div', { style: 'flex:1 1 0;min-width:0' }, speed), reset)), loopSec, P.handColours());
     live = () => {
       const q = E.opts, r = range(), n = nBars(), pct = (b) => (n > 1 ? ((b - 1) / (n - 1)) * 100 : 0);
-      speed.setValue(Math.round(q.speed * 100)); hands.setValue(q.hands);
+      speed.setValue(Math.round(q.speed * 100));
       loopBtn.setAttribute('aria-pressed', String(r.on));
       loopSum.textContent = r.on ? (r.to - r.from + 1) + (r.to === r.from ? ' bar' : ' bars') : 'Off';
       fromF.paint(r); toF.paint(r);
@@ -377,6 +375,12 @@
   };
 
   P.exportVideo = function () {
+    // the place to save is asked first, so a long export never ends in a surprise
+    const saveThenExport = async (ext) => {
+      const name = E.song.title.replace(/[\\/:*?"<>|]+/g, ' ').trim();
+      const target = await W.exporter.chooseTarget(name, ext);
+      if (target) W.exporter.start({ target });
+    };
     const off = W.exporter.offlineSupported();
     const pick = W.exporter.pickType();
     if (!pick && !off) { UI.toast('This browser cannot record video. Use the Windows app, or a current Chrome or Edge.', 'error'); return; }
@@ -386,13 +390,13 @@
       const body = h('div', { class: 'about' },
         h('p', { class: 'ds-reading', text: 'Saves "' + E.song.title + '" as a video of the waterfall and the keys, played perfectly with ' + piano + '. Send it to someone who does not read sheet music.' }),
         h('p', { class: 'ds-caption', text: 'It is made from the notes, not recorded, so every note lands exactly on time and it takes less time than playing the piece (' + len + ' at ' + Math.round(E.opts.speed * 100) + ' %). File type: MP4.' }));
-      UI.openDialog('Export video', body, [{ label: 'Cancel' }, { label: 'Export', primary: true, run: () => { W.exporter.start(); } }]);
+      UI.openDialog('Export video', body, [{ label: 'Cancel' }, { label: 'Choose where to save…', primary: true, run: () => saveThenExport('mp4') }]);
       return;
     }
     const body = h('div', { class: 'about' },
       h('p', { class: 'ds-reading', text: 'Saves "' + E.song.title + '" as a video of the waterfall and the keys, with sound. Send it to someone who does not read sheet music.' }),
       h('p', { class: 'ds-caption', text: 'The song plays once from the start while the video is made, so it takes ' + len + ' at the current speed (' + Math.round(E.opts.speed * 100) + ' %). Keep the window open and visible until it is done. File type: ' + pick.ext.toUpperCase() + '.' }));
-    UI.openDialog('Export video', body, [{ label: 'Cancel' }, { label: 'Export', primary: true, run: () => { W.exporter.start(); } }]);
+    UI.openDialog('Export video', body, [{ label: 'Cancel' }, { label: 'Choose where to save…', primary: true, run: () => saveThenExport(pick.ext) }]);
   };
 
   P.shortcuts = function () {

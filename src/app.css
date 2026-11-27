@@ -14,7 +14,7 @@ body { font-family: var(--font-sans); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* top bar */
-.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: 0 var(--space-2); background: var(--card); border-bottom: 1px solid var(--border); min-width: 0; }
+.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: var(--space-2); padding: 0 var(--space-2); background: var(--card); border-bottom: 1px solid var(--border); min-width: 0; }
 .tb-left { min-width: 0; display: flex; }
 .title-btn { max-width: 100%; min-width: 0; gap: var(--space-2); }
 .tb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; min-width: 0; }
@@ -23,7 +23,7 @@ body { font-family: var(--font-sans); }
 .tb-group { display: inline-flex; gap: var(--space-1); }
 .play-btn { width: 48px; border-color: var(--input); }
 .bar-counter { min-width: 104px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted-foreground); padding-left: var(--space-2); }
-.tb-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); min-width: 0; }
+.tb-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); min-width: max-content; }
 .view-switch { margin-right: var(--space-2); }
 .ds-tab[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-raised); font-weight: 600; }
 
@@ -458,7 +458,7 @@ body { font-family: var(--font-sans); }
 .metro-pair .count-btn[aria-pressed="true"] { color: var(--foreground); }
 .tb-menu { width: auto; gap: 6px; padding: 0 10px; }
 .tb-label { font-size: 13px; }
-@media (max-width: 1279px) { .tb-label, .tb-wait span { display: none; } .tb-menu, .tb-wait { width: 32px; padding: 0; } }
+@media (max-width: 1279px) { .tb-wait span { display: none; } .tb-wait { width: 32px; padding: 0; } }
 .sheet-head .ds-badge { background: none; border: 0; padding: 0 var(--space-1); font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
 .sheet-head .ds-badge[hidden] { display: none; }
 /* the next system fades out at the pane edge instead of being cut through */
@@ -483,3 +483,23 @@ body { font-family: var(--font-sans); }
 .piano-row .seg { margin-bottom: 2px; }
 .piano-cap { color: var(--foreground); opacity: 0.78; }
 .piano-cap.is-error { color: var(--destructive); opacity: 1; }
+
+/* header: hands (only with Wait) and the metronome's tempo */
+.tb-hands { height: 32px; }
+.tb-hands .seg-btn { padding: 0 8px; }
+.tb-hands[hidden] { display: none; }
+.app.is-free .metro-song { display: none; }
+.song-bpm .bpm-val { min-width: 64px; }
+@media (max-width: 1279px) { .song-bpm .bpm-val { min-width: 48px; font-size: 12px; } .tb-hands .seg-btn { padding: 0 6px; } }
+
+.stage { position: relative; }
+.empty-start { position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; background: color-mix(in srgb, var(--background) 82%, transparent); }
+.empty-start[hidden] { display: none; }
+.empty-title { margin: 0; font: 600 20px/1.3 var(--font-sans); color: var(--foreground); }
+
+/* the header is full: menu names and the Freeplay label need a wide window */
+@media (max-width: 1599px) { .tb-label { display: none; } .tb-menu { width: 32px; padding: 0; } .free-btn span { display: none; } .free-btn { width: 32px; padding: 0; } }
+@media (max-width: 1599px) { .song-bpm .bpm-val { min-width: 40px; } }
+.empty-start { background: var(--background); }
+
+@media (max-width: 1279px) { .view-switch .ds-tab { padding: 0 8px; font-size: 12px; } .tb-title { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tb-right { gap: 2px; } }

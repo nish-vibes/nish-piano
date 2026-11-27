@@ -57,6 +57,11 @@
     return true;
   };
 
+  App.openBlank = function () {
+    E.load(W.builtin.blank(), { wait: false, hands: 'both', speed: 1, loop: null, restartAfter: 0, metronome: false, countIn: null, mode: 'practice', playAlong: true });
+    history.length = 0; future.length = 0;
+  };
+
   // Persist options: global ones in settings, per-song ones with the song.
   E.on('change', () => {
     const o = E.opts, st = S.settings;
@@ -146,7 +151,7 @@
   App.deleteSong = async function (id) {
     const wasCurrent = E.song && E.song.id === id;
     await S.remove(id);
-    if (wasCurrent) { const first = S.records.slice().sort((a, b) => a.order - b.order)[0]; if (first) App.openSong(first.id); }
+    if (wasCurrent) { const first = S.records.slice().sort((a, b) => a.order - b.order)[0]; if (first) App.openSong(first.id); else App.openBlank(); }
   };
 
   // ---------------------------------------------------------------- start-up
@@ -168,7 +173,8 @@
     await S.open();
     const rows = await S.loadAll();
     S.records = rows.sort((a, b) => a.order - b.order);
-    if (!S.records.length) await seedBuiltins();
+    // the app starts empty: the built-in excerpts of earlier versions are removed once
+    if (!S.settings.builtinsGone) { for (const r of S.records.slice()) if (r.song && r.song.source === 'builtin') await S.removeRecord(r.id); S.settings.builtinsGone = true; S.saveSettingsNow(); }
     Sh.build(document.getElementById('app'));
     applySettings();
     await W.library.migrateV1();
@@ -178,7 +184,8 @@
     W.input.init();
     Sh.bindFree();
     const last = S.settings.lastSong && S.find(S.settings.lastSong);
-    App.openSong(last ? last.id : S.records.slice().sort((a, b) => a.order - b.order)[0].id);
+    const firstRec = S.records.slice().sort((a, b) => a.order - b.order)[0];
+    if (last || firstRec) App.openSong(last ? last.id : firstRec.id); else App.openBlank();
     Sh.start();
     readyRes();
     window.addEventListener('pagehide', () => { S.flush(); S.saveSettingsNow(); });

@@ -32,5 +32,10 @@ contextBridge.exposeInMainWorld('wapiroDesktop', {
     set: (off) => ipcRenderer.invoke('fx:set', !!off),
     openSettings: () => ipcRenderer.invoke('fx:openSettings'),
   },
+  /** Ask where to save before a long export; write the file there when it is ready. */
+  files: {
+    chooseSave: (name, ext, label) => ipcRenderer.invoke('file:chooseSave', { name, ext, label }),
+    write: (filePath, bytes) => ipcRenderer.invoke('file:writeChosen', { filePath, data: bytes }),
+  },
   relaunch: () => ipcRenderer.invoke('app:relaunch'),
 });

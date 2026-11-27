@@ -69,7 +69,7 @@
 
   // ---------------------------------------------------------------- first-run hint
   R.hint = function (root) {
-    if (S.settings.hintDone) return;
+    if (S.settings.hintDone || (W.engine.song && W.engine.song.id === 'blank')) return;
     const done = () => { if (!card.isConnected) return; S.settings.hintDone = true; S.saveSettings(); card.remove(); };
     const main = h('span', { class: 'ds-control-text' }), sub = h('span', { class: 'ds-caption' });
     // the tip follows the mode: Freeplay has no play button and nothing to wait for

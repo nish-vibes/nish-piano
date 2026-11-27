@@ -1,6 +1,6 @@
 // NiSH MarkSteady Piano desktop shell: one window around the offline web app, Web MIDI allowed,
 // and a bridge to the bundled Audiveris music reader for scanned sheet music.
-const { app, BrowserWindow, ipcMain, session, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, session, shell, Menu, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -63,6 +63,14 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (omrChild) omrChild.kill(); nativeAudio.stop(); app.quit(); });
 
 // ------------------------------------------------------------------ Audiveris bridge
+// Save as: the person picks the folder and name before a long export starts; the file is written when it is ready.
+ipcMain.handle('file:chooseSave', async (event, { name, ext, label }) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const safe = String(name || 'NiSH MarkSteady Piano').replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.' + String(ext || 'mp4').replace(/[^a-z0-9]/gi, '');
+  const r = await dialog.showSaveDialog(win, { title: 'Save as', defaultPath: path.join(app.getPath('videos'), safe), filters: [{ name: label || 'File', extensions: [String(ext || 'mp4').replace(/[^a-z0-9]/gi, '')] }] });
+  return r.canceled || !r.filePath ? null : r.filePath;
+});
+ipcMain.handle('file:writeChosen', async (_e, { filePath, data }) => { fs.writeFileSync(filePath, Buffer.from(data)); return true; });
 ipcMain.handle('omr:available', () => !!audiverisExe());
 ipcMain.handle('omr:cancel', () => { if (omrChild) { omrChild.kill(); omrChild = null; } return true; });
 

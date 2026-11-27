@@ -191,6 +191,23 @@
   // Nothing runs in real time, so it is faster than playing the piece, and a busy computer cannot make it uneven.
   const FPS = 30;
   const desk = () => window.wapiroDesktop && window.wapiroDesktop.nativeAudio;
+  /** Ask where the file goes, before the export starts. Resolves a target { label, write(blob) }, or null when the person cancels. */
+  X.chooseTarget = async function (name, ext) {
+    const dd = window.wapiroDesktop;
+    if (dd && dd.files) {
+      const fp = await dd.files.chooseSave(name, ext, ext.toUpperCase() + ' video');
+      if (!fp) return null;
+      return { label: fp, write: async (blob) => { await dd.files.write(fp, await blob.arrayBuffer()); } };
+    }
+    if (window.showSaveFilePicker) {
+      try {
+        const fh = await window.showSaveFilePicker({ suggestedName: name + '.' + ext, types: [{ description: ext.toUpperCase() + ' video', accept: { [ext === 'mp4' ? 'video/mp4' : 'video/webm']: ['.' + ext] } }] });
+        return { label: fh.name, write: async (blob) => { const w = await fh.createWritable(); await w.write(blob); await w.close(); } };
+      } catch (e) { return null; }
+    }
+    return { label: 'your Downloads folder', write: async (blob) => { const url = URL.createObjectURL(blob), a = UI.h('a', { href: url, download: name + '.' + ext }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); } };
+  };
+  X.defaultWrite = (blob, name) => { const url = URL.createObjectURL(blob), a = UI.h('a', { href: url, download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   X.offlineSupported = () => !!(window.VideoEncoder && window.AudioEncoder && window.VideoFrame && window.AudioData && desk() && desk().render);
   /** The open song as engine note lines: times in seconds from the start of the video. */
   X.noteLines = function () {
@@ -325,10 +342,8 @@
         const meta = { width: job.canvas.width, height: job.canvas.height, frames: vFrames, audio: acfg.kind, video: vcfg.codec, renderMs: r.ms };
         cleanup();
         if (!opts.noDownload) {
-          const url = URL.createObjectURL(blob), a = UI.h('a', { href: url, download: name });
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
-          UI.toast('Saved "' + name + '" (' + fmt(made) + ', made in ' + fmt(seconds) + ').');
+          try { await (opts.target ? opts.target.write(blob) : X.defaultWrite(blob, name)); UI.toast('Saved "' + name + '"' + (opts.target ? ' to ' + opts.target.label : '') + ' (' + fmt(made) + ', made in ' + fmt(seconds) + ').'); }
+          catch (e) { UI.toast('The video was made but could not be saved: ' + (e.message || e), 'error'); }
         }
         resolve(Object.assign({ ok: true, offline: true, type: 'video/mp4', name, size: blob.size, seconds, length: made, blob: opts.keepBlob ? blob : undefined }, meta));
       };
@@ -372,10 +387,9 @@
           if (j.error || !blob.size) return fail('The video could not be made' + (j.error ? ': ' + j.error : '.'));
           const name = E.song.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.' + pick.ext;
           if (!opts.noDownload) {
-            const url = URL.createObjectURL(blob), a = UI.h('a', { href: url, download: name });
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-            UI.toast('Saved "' + name + '".');
+            Promise.resolve(opts.target ? opts.target.write(blob) : X.defaultWrite(blob, name))
+              .then(() => UI.toast('Saved "' + name + '"' + (opts.target ? ' to ' + opts.target.label : '') + '.'))
+              .catch((e) => UI.toast('The video was made but could not be saved: ' + (e.message || e), 'error'));
           }
           resolve({ ok: true, type: pick.type, name, size: blob.size, seconds, frames: j.frames, width: j.canvas.width, height: j.canvas.height, blob: opts.keepBlob ? blob : undefined });
         };

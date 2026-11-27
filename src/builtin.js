@@ -175,5 +175,13 @@ const mozartTuples = [
     return song;
   }
 
-  W.builtin = { list: () => PIECES.map(build), ids: PIECES.map((p) => p.id) };
+  /** What the app shows when the library is empty: four empty bars, never stored. */
+  function blank() {
+    const measures = W.midi.buildMeasures([{ q: 0, num: 4, den: 4 }], 16);
+    const song = { id: 'blank', title: 'No song open', composer: '', source: 'blank', exactNotation: false, handsGuessed: false, handsFrom: 'tracks',
+      tempos: [{ q: 0, bpm: 100 }], timeSigs: [{ q: 0, num: 4, den: 4 }], keySigs: [{ q: 0, fifths: 0 }], measures, notes: [], notation: null, warnings: [] };
+    song.notation = N.fromNotes(song);
+    return song;
+  }
+  W.builtin = { blank, list: () => PIECES.map(build), ids: PIECES.map((p) => p.id) };
 })();

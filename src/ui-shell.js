@@ -31,8 +31,18 @@
     el.bWait = toggle('wait', 'Wait for me (W)', () => E.setOptions({ wait: !E.opts.wait, countIn: null }));
     // labelled, so the mode can be read without hovering
     el.bWait.classList.remove('ds-btn--icon'); el.bWait.classList.add('tb-wait'); el.bWait.append(h('span', { text: 'Wait' }));
+    // hands: only meaningful while Wait is on, so it only shows then
+    el.hands = UI.seg('Hands to practise', [['L', 'L'], ['both', 'Both'], ['R', 'R']], E.opts.hands, (v) => E.setOptions({ hands: v }));
+    el.hands.classList.add('tb-hands'); el.hands.title = 'Hands to practise: left, both or right (H)'; el.hands.querySelector('[data-v=L]').title = 'Left hand only'; el.hands.querySelector('[data-v=R]').title = 'Right hand only'; el.hands.hidden = !E.opts.wait;
     el.bAlong = toggle('speaker', 'Play along (P)', () => E.setOptions({ playAlong: !E.opts.playAlong }));
     el.bMetro = toggle('metronome', 'Metronome (M)', () => E.setOptions({ metronome: !E.opts.metronome }));
+    // the metronome's tempo is the song's tempo at the chosen speed; stepping it changes the speed
+    el.metroBpm = h('span', { class: 'bpm-val', text: '' });
+    const stepSong = (d) => { if (!E.song) return; const base = E.bpmAt(E.q) || 100, cur = Math.round(base * E.opts.speed); let sp = Math.round(((cur + d) / base) * 100) / 100; if (sp === E.opts.speed) sp += d * 0.01; E.setOptions({ speed: sp }); };
+    el.songBpm = h('span', { class: 'bpm-step song-bpm', role: 'group', 'aria-label': 'Metronome tempo in beats per minute', title: 'Metronome tempo (beats per minute)' },
+      h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Slower', title: 'Slower', onclick: () => stepSong(-1) }, UI.icon('minus')), el.metroBpm,
+      h('button', { type: 'button', class: 'ds-btn ds-btn--ghost ds-btn--icon', 'aria-label': 'Faster', title: 'Faster', onclick: () => stepSong(1) }, UI.icon('plus')));
+    el.metroGroup = h('span', { class: 'tb-group tb-toggles metro-song', role: 'group', 'aria-label': 'Metronome' }, el.bMetro, el.songBpm);
     // Freeplay centre: tempo stepper, a second metronome toggle and count-in, shown next to Record
     el.bpmVal = h('span', { class: 'bpm-val', text: '' });
     el.bpm = h('span', { class: 'bpm-step', role: 'group', 'aria-label': 'Tempo' },
@@ -52,7 +62,7 @@
     el.topbar = h('header', { class: 'topbar' },
       h('div', { class: 'tb-left chrome' }, el.titleBtn, h('span', { class: 'tb-group' }, el.bFree)),
       h('div', { class: 'tb-center' }, h('span', { class: 'chrome tb-group tb-transport' }, el.restart, el.prev, el.next, el.bLoop), el.play, el.bRec, el.freeCenter),
-      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait), h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong, el.bMetro), el.views, el.bPractice, el.bSound, el.bMore));
+      h('div', { class: 'tb-right chrome' }, h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Practice' }, el.bWait, el.hands), h('span', { class: 'tb-group tb-toggles', role: 'group', 'aria-label': 'Sound' }, el.bAlong), el.metroGroup, el.views, el.bPractice, el.bSound, el.bMore));
     el.timeline = h('div', { class: 'timeline chrome' });
     // stage
     el.wfCanvas = h('canvas', { class: 'wf-canvas', 'aria-label': 'Waterfall of falling notes', role: 'img' });
@@ -66,7 +76,10 @@
     el.sheetScroll = h('div', { class: 'sheet-scroll', tabindex: '-1' });
     el.sheetPane = h('section', { class: 'pane pane-sheet ds-row' }, el.sheetHead, el.sheetScroll);
     el.handle = h('div', { class: 'split-handle ds-row', role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Resize the sheet and waterfall', tabindex: '0' }, h('span', { class: 'split-grip ds-reveal' }));
-    el.stage = h('main', { class: 'stage' }, el.sheetPane, el.handle, el.wfPane);
+    // an empty library: one clear way in
+    el.empty = h('div', { class: 'empty-start', hidden: '' }, h('p', { class: 'empty-title', text: 'Open a song to start' }), h('p', { class: 'ds-caption', text: 'Drop a PDF, a scan, a MIDI file or a MusicXML file here.' }),
+      h('button', { class: 'ds-btn ds-btn--primary', type: 'button', onclick: () => W.library.pickAndImport() }, 'Open a file'));
+    el.stage = h('main', { class: 'stage' }, el.sheetPane, el.handle, el.wfPane, el.empty);
     el.keys = h('div', { class: 'keys', role: 'group', 'aria-label': 'Piano keyboard' });
     el.keysScroll = h('div', { class: 'keys-scroll' }, el.keys);
     // Keyboard size: a grip on the border above the keys sets the height; a small button opens the width panel
@@ -91,6 +104,7 @@
   };
   const mark = () => { Sh.dirty.wf = Sh.dirty.sheet = Sh.dirty.tl = true; };
 
+  const songBpm = () => { let b = 100; try { b = E.song ? E.bpmAt(E.q) || 100 : 100; } catch (e) { /* no tempo map yet */ } return Math.round(b * E.opts.speed); };
   function onChange() {
     const p = E.playing;
     el.play.setAttribute('aria-label', p ? 'Pause' : 'Play');
@@ -102,6 +116,8 @@
     el.bAlong.textContent = ''; el.bAlong.append(UI.icon(E.opts.playAlong ? 'speaker' : 'speakerOff'));
     el.bMetro.setAttribute('aria-pressed', String(!!E.opts.metronome)); el.bMetro2.setAttribute('aria-pressed', String(!!E.opts.metronome));
     el.bLoop.setAttribute('aria-pressed', String(!!E.opts.loop));
+    el.hands.hidden = !E.opts.wait; el.hands.setValue(E.opts.hands);
+    el.metroBpm.textContent = songBpm();
     if (!p) Sh.wake();
     else Sh.wake();
     mark();
@@ -109,6 +125,8 @@
   function onSong() {
     const s = E.song;
     el.title.textContent = s.title;
+    el.metroBpm.textContent = songBpm();
+    el.empty.hidden = s.id !== 'blank';
     const approx = s.notation && s.notation.approximate;
     // a quiet note, only when the notation is not the file's own
     el.badgeApprox.textContent = approx ? (s.source === 'midi' ? 'Notation guessed from the MIDI file' : s.source === 'builtin' ? 'Simplified notation' : s.source === 'recording' ? 'Notation guessed from your recording' : s.source === 'v1' ? 'Notation from version 1' : 'Notation guessed from your edits') : s.source === 'pdf' ? 'Notation read from the PDF' : '';
